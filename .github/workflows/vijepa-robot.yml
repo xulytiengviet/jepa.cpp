@@ -28,4 +28,4 @@ jobs:
       - run: python model.py train --profile micro --steps 3 --out micro.pt
       - run: python model.py plan --checkpoint micro.pt --command "tiến lên"
       - run: python model.py export --checkpoint micro.pt --out micro_weights.h
-      - run: cc -std=c99 -Wall -Wextra -Werror -I. native/core.c native/export_test.c -lm -o /tmp/vr-export && /tmp/vr-export
+      - run: cc -std=c99 -Wall -Wextra -Werror -I. -Inative native/core.c native/export_test.c -lm -o /tmp/vr-export && /tmp/vr-export
