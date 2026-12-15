@@ -1,0 +1,31 @@
+name: ViJEPA Robot research checks
+on:
+  pull_request:
+    paths: ['vijepa_robot/**', '.github/workflows/vijepa-robot.yml']
+  push:
+    paths: ['vijepa_robot/**', '.github/workflows/vijepa-robot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vijepa_robot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python bootstrap.py
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install 'numpy>=1.26,<3'
+      - run: python -m unittest discover -s tests
+      - run: cmake -S native -B /tmp/vr-build -DVIJEPA_TRITCORE_PARITY=ON && cmake --build /tmp/vr-build && ctest --test-dir /tmp/vr-build --output-on-failure
+      - run: python model.py train --profile micro --steps 3 --out micro.pt
+      - run: python model.py plan --checkpoint micro.pt --command "tiến lên"
+      - run: python model.py export --checkpoint micro.pt --out micro_weights.h
+      - run: cc -std=c99 -Wall -Wextra -Werror -I. native/core.c native/export_test.c -lm -o /tmp/vr-export && /tmp/vr-export

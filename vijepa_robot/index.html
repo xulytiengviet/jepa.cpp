@@ -1,0 +1,19 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ViJEPA Robot</title><style>
+body{font:16px system-ui,sans-serif;max-width:760px;margin:48px auto;padding:0 18px;color:#182d38;background:#f7f9fa}section{background:white;border:1px solid #dbe4e8;border-radius:12px;padding:20px;margin:18px 0}button,input{font:inherit;padding:10px;border:1px solid #8ba6b1;border-radius:6px;margin:4px}input[type=text]{width:90%}pre{white-space:pre-wrap;overflow-wrap:anywhere}canvas{max-width:100%;border:1px solid #bacbd2}small{color:#536570}
+</style><h1>ViJEPA-Robot</h1><p>Tiếng Việt → CVNSS4.0 → Base27 → mô phỏng hành động.</p><section><label><input type="checkbox" id="consent"> Cho phép trình duyệt nhận dạng tiếng nói (có thể gửi âm thanh tới dịch vụ của trình duyệt).</label><p><button id="listen">Nói tiếng Việt</button><button id="stop">Dừng thu</button></p><input type="text" id="command" value="tiến lên" maxlength="256" aria-label="Lệnh tiếng Việt"><p><button id="run">Mô phỏng</button><button id="reset">Đặt lại</button></p><pre id="out" aria-live="polite"></pre></section><section><canvas id="map" width="320" height="320"></canvas><p><small>Mô phỏng quy tắc, chưa dùng trọng số JEPA. Không kết nối robot thật.</small></p></section><script src="./deps/CVNSS4.0/assets/cvnss-converter.js"></script><script type="module">
+import {BrowserSpeech} from "./deps/elina/docs/elina-speech.mjs";
+const $=id=>document.getElementById(id), out=$("out"), speech=new BrowserSpeech({language:"vi-VN"});
+const commands=new Map([["dừng lại",0],["tiến lên",1],["lùi lại",2],["sang trái",3],["sang phải",4],["dừng ngay",0],["đi tới",1],["đi lùi",2],["qua trái",3],["qua phải",4]]);
+let x=5,y=5;
+function draw(){const c=$("map").getContext("2d");c.clearRect(0,0,320,320);c.strokeStyle="#dbe4e8";for(let i=0;i<=10;i++){c.beginPath();c.moveTo(i*32,0);c.lineTo(i*32,320);c.moveTo(0,i*32);c.lineTo(320,i*32);c.stroke()}c.fillStyle="#176b7d";c.fillRect(x*32+5,y*32+5,22,22)}
+$("listen").onclick=()=>{if(!$("consent").checked){out.textContent="Cần đồng ý trước.";return}try{speech.start({onResult:r=>{$("command").value=r.text;out.textContent=r.interim?"Tạm thời: "+r.interim:"Đã nhận: "+r.text},onError:e=>out.textContent=e})}catch(e){out.textContent=e.message}};
+$("stop").onclick=()=>speech.stop();
+$("reset").onclick=()=>{x=y=5;draw()};
+$("run").onclick=()=>{try{if(speech.active){out.textContent="Hãy dừng nhận dạng trước khi mô phỏng.";return}const raw=$("command").value,cmd=raw.normalize("NFC").trim().toLowerCase().replace(/\s+/gu," ").replace(/[.!?]+$/u,"");
+if(!commands.has(cmd)){out.textContent="STOP: lệnh ngoài danh sách.";return}
+const cvss=globalThis.CVNSSConverter.fromCqn(cmd).cvss, alphabet="abcdefghijklmnopqrstuvwxyz ";
+const trits=[...cvss].map(c=>{let d=alphabet.indexOf(c);if(d<0)throw Error("Ngoài Base27");return [Math.floor(d/9),Math.floor(d/3)%3,d%3].map(k=>"-0+"[k]).join("")}).join("");
+const a=commands.get(cmd),[dx,dy]=[[0,0],[0,-1],[0,1],[-1,0],[1,0]][a];const nx=x+dx,ny=y+dy;if(nx>=0&&nx<10&&ny>=0&&ny<10){x=nx;y=ny}draw();
+out.textContent=JSON.stringify({cqn:raw,cvss,trits,action:a,mode:"simulation"},null,2)}catch(e){out.textContent="STOP: "+e.message}};
+draw();
+</script></html>

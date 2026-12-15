@@ -1,0 +1,6 @@
+deps/
+commands.json
+*.pt
+*_weights.h
+core-test
+__pycache__/
