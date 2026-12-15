@@ -105,3 +105,7 @@ Built on [ggml](https://github.com/ggml-org/ggml). Models by **Meta FAIR** (I-JE
 
 Code is **MIT**. Converted GGUFs keep their checkpoint's licence, carried inside the file; note that
 I-JEPA and LeVJEPA are **CC-BY-NC-4.0, non-commercial**.
+
+## ViJEPA-Robot (experimental)
+
+Vietnamese speech → CVNSS4.0/Base27 → six ternary JEPA research profiles. See [ViJEPA-Robot](vijepa_robot/README.md). Simulation only; no physical actuator control.

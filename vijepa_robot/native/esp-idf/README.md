@@ -1,0 +1,1 @@
+Add this directory to EXTRA_COMPONENT_DIRS in an ESP-IDF application. Include core.h and the exported micro_weights.h; allocate two static float scratch arrays of VR_HIDDEN elements. Do not run unvalidated weights or drive motors. No hardware build or timing is claimed.
